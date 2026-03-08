@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MoodMenu — Eat Better. Feel Better.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root {
+  --sage:       #7aab7a;
+  --sage-dark:  #4e7f50;
+  --sage-light: #c4ddc4;
+  --sage-pale:  #edf5ed;
+  --beige:      #f5f0e8;
+  --beige-dark: #e8e0d0;
+  --warm:       #d4845a;
+  --warm-light: #f0b090;
+  --warm-pale:  #fdf0e8;
+  --ink:        #1e1a14;
+  --ink-soft:   #5a5248;
+  --muted:      #9a9088;
+  --white:      #ffffff;
+  --card:       rgba(255,255,255,0.75);
+  --radius-xl:  28px;
+  --radius-lg:  18px;
+  --radius-md:  12px;
+  --shadow-soft: 0 4px 32px rgba(30,26,20,0.07);
+  --shadow-card: 0 8px 40px rgba(30,26,20,0.1);
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--beige);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--beige); }
+::-webkit-scrollbar-thumb { background: var(--sage-light); border-radius: 5px; }
+
+/* ══════════════════════════════════════════
+   REUSABLE
+══════════════════════════════════════════ */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--sage-dark); margin-bottom: 1rem;
+}
+.eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+
+h2.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+  color: var(--ink); margin-bottom: 1.1rem;
+}
+h2.section-title em { font-style: italic; color: var(--sage-dark); }
+h2.section-title span.warm { color: var(--warm); }
+
+.section-sub {
+  font-size: 1.05rem; line-height: 1.8; color: var(--ink-soft);
+  max-width: 560px;
+}
+
+section { padding: 6rem 6%; }
+
+/* fade reveal */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal.up { opacity: 1; transform: none; }
+.reveal-l { opacity: 0; transform: translateX(-30px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal-l.up { opacity: 1; transform: none; }
+.reveal-r { opacity: 0; transform: translateX(30px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.reveal-r.up { opacity: 1; transform: none; }
+.stagger-parent.up .stagger-child:nth-child(1) { transition-delay: 0s; }
+.stagger-parent.up .stagger-child:nth-child(2) { transition-delay: 0.1s; }
+.stagger-parent.up .stagger-child:nth-child(3) { transition-delay: 0.2s; }
+.stagger-parent.up .stagger-child:nth-child(4) { transition-delay: 0.3s; }
+.stagger-parent.up .stagger-child:nth-child(5) { transition-delay: 0.4s; }
+.stagger-child { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.stagger-parent.up .stagger-child { opacity: 1; transform: none; }
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 6%;
+  transition: all 0.35s ease;
+}
+nav.solid {
+  background: rgba(245,240,232,0.92);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 2px 20px rgba(30,26,20,0.08);
+  border-bottom: 1px solid var(--beige-dark);
+}
+
+.nav-logo {
+  font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.35rem;
+  color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 0.4rem;
+  letter-spacing: -0.03em;
+}
+.nav-logo .dot { color: var(--sage); }
+
+.nav-links { display: flex; align-items: center; gap: 2.2rem; list-style: none; }
+.nav-links a {
+  font-size: 0.88rem; font-weight: 500; color: var(--ink-soft);
+  text-decoration: none; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--sage-dark); }
+
+.nav-pill {
+  background: var(--ink) !important; color: var(--beige) !important;
+  padding: 0.5rem 1.25rem; border-radius: 50px;
+  font-weight: 600 !important; font-size: 0.85rem !important;
+  transition: background 0.2s, transform 0.2s !important;
+}
+.nav-pill:hover { background: var(--sage-dark) !important; transform: translateY(-1px); }
+
+.burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+.burger span { display: block; width: 22px; height: 1.8px; background: var(--ink); border-radius: 2px; transition: 0.3s; }
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+#hero {
+  min-height: 100svh;
+  padding-top: 6rem;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 3rem; align-items: center;
+  position: relative; overflow: hidden;
+  background: var(--beige);
+}
+
+/* Organic blob background */
+.hero-blob {
+  position: absolute; border-radius: 50%; filter: blur(80px);
+  pointer-events: none;
+}
+.hero-blob-1 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(122,171,122,0.22) 0%, transparent 70%);
+  top: -100px; right: -80px; animation: blobDrift 10s ease-in-out infinite;
+}
+.hero-blob-2 {
+  width: 360px; height: 360px;
+  background: radial-gradient(circle, rgba(212,132,90,0.15) 0%, transparent 70%);
+  bottom: 0; left: 5%; animation: blobDrift 14s 3s ease-in-out infinite reverse;
+}
+@keyframes blobDrift {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%     { transform: translate(20px,-25px) scale(1.05); }
+  66%     { transform: translate(-15px,15px) scale(0.96); }
+}
+
+.hero-text { position: relative; z-index: 1; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--white); border: 1px solid var(--beige-dark);
+  border-radius: 50px; padding: 0.38rem 1rem;
+  font-size: 0.78rem; font-weight: 600; color: var(--sage-dark);
+  margin-bottom: 1.5rem; box-shadow: var(--shadow-soft);
+  animation: heroFade 0.7s 0.1s ease both;
+}
+.badge-pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--sage);
+  animation: pulse 2.2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.45;transform:scale(0.8)} }
+
+.hero-h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  font-weight: 900; line-height: 1.0; letter-spacing: -0.03em;
+  color: var(--ink); margin-bottom: 1.4rem;
+  animation: heroFade 0.7s 0.25s ease both;
+}
+.hero-h1 .italic { font-style: italic; color: var(--sage-dark); }
+.hero-h1 .warm-word { color: var(--warm); }
+
+.hero-sub {
+  font-size: 1.1rem; line-height: 1.75; color: var(--ink-soft);
+  max-width: 440px; margin-bottom: 2.2rem;
+  animation: heroFade 0.7s 0.4s ease both;
+}
+
+.hero-btns {
+  display: flex; gap: 0.9rem; flex-wrap: wrap;
+  animation: heroFade 0.7s 0.55s ease both;
+}
+
+.btn-solid {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--sage-dark); color: var(--white);
+  padding: 0.88rem 1.9rem; border-radius: 50px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 700;
+  text-decoration: none; border: none; cursor: pointer;
+  box-shadow: 0 6px 28px rgba(78,127,80,0.35);
+  transition: transform 0.22s, box-shadow 0.22s, background 0.22s;
+}
+.btn-solid:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(78,127,80,0.45); background: var(--sage); }
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--ink);
+  padding: 0.88rem 1.9rem; border-radius: 50px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+  text-decoration: none; border: 1.5px solid var(--beige-dark); cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+.btn-outline:hover { border-color: var(--sage-dark); color: var(--sage-dark); transform: translateY(-1px); }
+
+.hero-social-proof {
+  display: flex; align-items: center; gap: 1rem; margin-top: 2.5rem;
+  animation: heroFade 0.7s 0.7s ease both;
+}
+.avatars { display: flex; }
+.avatars div {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--beige);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; margin-left: -8px; background: var(--beige-dark);
+}
+.avatars div:first-child { margin-left: 0; }
+.proof-text { font-size: 0.82rem; color: var(--ink-soft); }
+.proof-text strong { color: var(--ink); }
+
+@keyframes heroFade { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+
+/* ── Phone mockup ── */
+.hero-visual {
+  position: relative; z-index: 1;
+  display: flex; justify-content: center; align-items: center;
+  animation: heroFade 0.9s 0.3s ease both;
+}
+
+.phone-wrap { position: relative; }
+
+.phone {
+  width: 270px; background: var(--ink);
+  border-radius: 44px; padding: 14px;
+  box-shadow: 0 40px 80px rgba(30,26,20,0.22), 0 10px 30px rgba(30,26,20,0.15);
+  position: relative;
+}
+.phone-inner {
+  background: var(--beige); border-radius: 32px; overflow: hidden; min-height: 540px;
+  position: relative;
+}
+.phone-notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 90px; height: 26px; background: var(--ink);
+  border-radius: 0 0 18px 18px; z-index: 10;
+}
+
+/* App screen content */
+.app-screen { padding: 36px 16px 20px; }
+.app-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+}
+.app-logo-sm { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.1rem; color: var(--ink); }
+.app-logo-sm span { color: var(--sage-dark); }
+.app-icon-btn {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--white);
+  display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+}
+
+.app-greeting { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+.app-question { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 18px; }
+
+/* Mood selector */
+.mood-row {
+  display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.mood-btn {
+  flex: 1; min-width: 56px;
+  background: var(--white); border: 1.5px solid var(--beige-dark);
+  border-radius: var(--radius-md); padding: 10px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; transition: all 0.2s;
+}
+.mood-btn.selected {
+  background: var(--sage-pale); border-color: var(--sage);
+  box-shadow: 0 2px 12px rgba(122,171,122,0.3);
+}
+.mood-btn .moji { font-size: 1.4rem; }
+.mood-btn .mlabel { font-size: 0.58rem; font-weight: 600; color: var(--ink-soft); }
+
+/* Scan animation */
+.scan-box {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 16px; margin-bottom: 16px;
+  border: 1px solid var(--beige-dark);
+}
+.scan-title { font-size: 0.7rem; font-weight: 700; color: var(--sage-dark); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+.scan-face {
+  position: relative; height: 90px; display: flex; align-items: center; justify-content: center;
+  background: var(--sage-pale); border-radius: var(--radius-md); overflow: hidden;
+}
+.scan-emoji { font-size: 2.8rem; position: relative; z-index: 2; }
+.scan-line-anim {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--sage), transparent);
+  animation: scanAnim 2.5s ease-in-out infinite;
+}
+@keyframes scanAnim {
+  0%   { top: 10%; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: 90%; opacity: 0; }
+}
+.scan-corner {
+  position: absolute; width: 14px; height: 14px; border-color: var(--sage); border-style: solid;
+}
+.sc-tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+.sc-tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+.sc-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+.sc-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+/* Rec cards */
+.rec-label { font-size: 0.68rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.rec-mini {
+  background: var(--white); border-radius: var(--radius-md); padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  border: 1px solid var(--beige-dark);
+}
+.rec-mini .r-icon { font-size: 1.4rem; flex-shrink: 0; }
+.rec-mini .r-name { font-size: 0.78rem; font-weight: 700; color: var(--ink); }
+.rec-mini .r-tags { font-size: 0.62rem; color: var(--sage-dark); margin-top: 2px; }
+.rec-mini .r-score {
+  margin-left: auto; background: var(--sage-pale); color: var(--sage-dark);
+  font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 20px;
+}
+
+/* Float cards beside phone */
+.float-pill {
+  position: absolute; background: var(--white); border-radius: 50px;
+  padding: 0.5rem 1rem; box-shadow: var(--shadow-card);
+  display: flex; align-items: center; gap: 0.5rem;
+  border: 1px solid var(--beige-dark); white-space: nowrap;
+  font-size: 0.78rem; font-weight: 600;
+}
+.fp-1 { top: 15%; right: -22%; animation: floatY 4s ease-in-out infinite; }
+.fp-2 { bottom: 22%; left: -22%; animation: floatY 5s 2s ease-in-out infinite; }
+@keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+/* ══════════════════════════════════════════
+   PROBLEM
+══════════════════════════════════════════ */
+#problem {
+  background: var(--white);
+  position: relative; overflow: hidden;
+}
+
+.problem-wave {
+  position: absolute; top: 0; left: 0; right: 0; height: 80px;
+  background: var(--beige);
+  clip-path: ellipse(55% 100% at 50% 0%);
+}
+
+.problem-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+}
+
+.problem-cards { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.prob-card {
+  background: var(--beige); border-radius: var(--radius-lg);
+  padding: 1.5rem; display: flex; align-items: flex-start; gap: 1rem;
+  border: 1px solid var(--beige-dark);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.prob-card:hover { transform: translateX(6px); box-shadow: var(--shadow-card); }
+
+.prob-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-md); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.pi-stress { background: #fde8e0; }
+.pi-fatigue { background: #e8f0fd; }
+.pi-habit   { background: #e8fde8; }
+
+.prob-body .prob-title { font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+.prob-body .prob-text  { font-size: 0.85rem; line-height: 1.65; color: var(--ink-soft); }
+
+.problem-quote {
+  background: var(--sage-pale); border-left: 3px solid var(--sage);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 1.2rem 1.4rem; margin-top: 1.5rem;
+  font-family: 'Fraunces', serif; font-style: italic;
+  font-size: 1rem; color: var(--sage-dark); line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════
+   SOLUTION
+══════════════════════════════════════════ */
+#solution {
+  background: var(--beige);
+}
+
+.solution-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+}
+
+.benefit-list { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 2rem; }
+.benefit-item {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1.2rem 1.4rem; border-radius: var(--radius-lg);
+  background: var(--white); border: 1px solid var(--beige-dark);
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.benefit-item:hover { border-color: var(--sage-light); transform: translateX(4px); box-shadow: var(--shadow-soft); }
+.benefit-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 1px; }
+.benefit-title { font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 0.2rem; }
+.benefit-desc  { font-size: 0.83rem; line-height: 1.6; color: var(--ink-soft); }
+
+/* Solution visual: circular orbit */
+.sol-orbit {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 360px;
+}
+.orbit-center {
+  width: 110px; height: 110px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 2.4rem; box-shadow: 0 12px 40px rgba(78,127,80,0.4);
+  position: relative; z-index: 2;
+  animation: orbPulse 3s ease-in-out infinite;
+}
+@keyframes orbPulse { 0%,100%{box-shadow:0 12px 40px rgba(78,127,80,0.4)} 50%{box-shadow:0 12px 60px rgba(78,127,80,0.6)} }
+.orbit-center small { font-size: 0.6rem; font-weight: 700; color: rgba(255,255,255,0.8); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.orbit-ring {
+  position: absolute; border-radius: 50%; border: 1.5px dashed;
+  animation: spin linear infinite;
+}
+.ring-1 { width: 200px; height: 200px; border-color: rgba(122,171,122,0.35); animation-duration: 20s; }
+.ring-2 { width: 300px; height: 300px; border-color: rgba(122,171,122,0.18); animation-duration: 32s; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.orbit-satellite {
+  position: absolute; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 1.4rem; box-shadow: var(--shadow-card); border: 1px solid var(--beige-dark);
+  cursor: default;
+}
+.orbit-satellite small { font-size: 0.5rem; color: var(--muted); margin-top: 2px; text-align: center; line-height: 1.2; }
+.sat-1 { top: 12%; left: 50%; transform: translateX(-50%); }
+.sat-2 { top: 50%; right: 6%; transform: translateY(-50%); }
+.sat-3 { bottom: 12%; left: 50%; transform: translateX(-50%); }
+.sat-4 { top: 50%; left: 6%; transform: translateY(-50%); }
+
+/* ══════════════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════════════ */
+#how {
+  background: var(--ink);
+  color: var(--beige);
+  position: relative; overflow: hidden;
+}
+
+#how .section-title { color: var(--beige); }
+#how .section-title em { color: var(--sage-light); }
+
+#how .eyebrow { color: var(--sage-light); }
+#how .eyebrow-dot { background: var(--sage-light); }
+
+.how-intro { max-width: 560px; margin-bottom: 4rem; }
+.how-intro .section-sub { color: rgba(245,240,232,0.6); }
+
+/* Zigzag step flow */
+.steps-flow { position: relative; }
+
+/* Vertical connector */
+.steps-flow::before {
+  content: '';
+  position: absolute; left: 27px; top: 28px; bottom: 28px; width: 2px;
+  background: linear-gradient(to bottom, var(--sage), rgba(122,171,122,0.15));
+  z-index: 0;
+}
+
+.step-item {
+  display: flex; gap: 2rem; align-items: flex-start;
+  padding: 0 0 3rem 0; position: relative; z-index: 1;
+}
+.step-item:last-child { padding-bottom: 0; }
+
+.step-left { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+
+.step-circle {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; position: relative; flex-shrink: 0;
+  border: 2px solid rgba(122,171,122,0.3);
+  background: rgba(122,171,122,0.08);
+  transition: transform 0.3s, border-color 0.3s;
+}
+.step-item:hover .step-circle { transform: scale(1.1); border-color: var(--sage-light); background: rgba(122,171,122,0.18); }
+
+.step-num-badge {
+  position: absolute; top: -5px; right: -5px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--sage); color: var(--ink);
+  font-size: 0.62rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.step-body { padding-top: 10px; }
+.step-phase {
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--sage-light); margin-bottom: 0.3rem;
+}
+.step-title {
+  font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 700;
+  color: var(--beige); margin-bottom: 0.5rem;
+}
+.step-desc { font-size: 0.9rem; line-height: 1.75; color: rgba(245,240,232,0.6); margin-bottom: 0.8rem; }
+
+.step-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.step-tag {
+  font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 20px;
+  background: rgba(122,171,122,0.12); color: var(--sage-light);
+  border: 1px solid rgba(122,171,122,0.2);
+}
+
+.step-card-inline {
+  margin-top: 1rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg); padding: 1rem 1.2rem;
+}
+.sci-row { display: flex; gap: 0.7rem; align-items: center; margin-bottom: 0.5rem; font-size: 0.82rem; }
+.sci-row:last-child { margin-bottom: 0; }
+.sci-icon { font-size: 1.1rem; }
+.sci-label { color: rgba(245,240,232,0.55); font-size: 0.78rem; }
+.sci-val   { color: var(--sage-light); font-weight: 700; margin-left: auto; font-size: 0.78rem; }
+
+/* ══════════════════════════════════════════
+   FEATURES
+══════════════════════════════════════════ */
+#features {
+  background: var(--white);
+  position: relative;
+}
+
+.features-header { text-align: center; max-width: 560px; margin: 0 auto 3.5rem; }
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.feat-card {
+  background: var(--beige); border-radius: var(--radius-xl);
+  padding: 2.2rem 1.8rem;
+  border: 1px solid var(--beige-dark);
+  position: relative; overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.feat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card); }
+
+.feat-card::before {
+  content: ''; position: absolute; bottom: -30px; right: -30px;
+  width: 100px; height: 100px; border-radius: 50%;
+  opacity: 0.35; transition: transform 0.4s;
+}
+.feat-card:nth-child(1)::before { background: var(--sage-light); }
+.feat-card:nth-child(2)::before { background: var(--warm-light); }
+.feat-card:nth-child(3)::before { background: var(--sage-light); }
+.feat-card:hover::before { transform: scale(1.5); }
+
+.feat-icon-wrap {
+  width: 58px; height: 58px; border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; margin-bottom: 1.3rem;
+}
+.fiw-1 { background: var(--sage-pale); }
+.fiw-2 { background: var(--warm-pale); }
+.fiw-3 { background: var(--sage-pale); }
+
+.feat-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin-bottom: 0.6rem; }
+.feat-desc  { font-size: 0.87rem; line-height: 1.75; color: var(--ink-soft); position: relative; z-index: 1; }
+
+/* ══════════════════════════════════════════
+   SUSTAINABILITY
+══════════════════════════════════════════ */
+#sustainability {
+  background: var(--sage-pale);
+  position: relative; overflow: hidden;
+}
+
+.sust-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+}
+
+.sdg-card {
+  background: var(--white); border-radius: var(--radius-xl);
+  padding: 2.5rem; border: 1px solid var(--sage-light);
+  box-shadow: var(--shadow-card); position: relative; overflow: hidden;
+}
+.sdg-card::after {
+  content: '12'; position: absolute; bottom: -20px; right: 20px;
+  font-family: 'Fraunces', serif; font-size: 10rem; font-weight: 900; line-height: 1;
+  color: rgba(122,171,122,0.07); pointer-events: none;
+}
+
+.sdg-header {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem; border-bottom: 1px solid var(--beige-dark);
+}
+.sdg-emblem {
+  width: 60px; height: 60px; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--sage-dark), var(--sage));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--white); flex-shrink: 0;
+}
+.sdg-emblem .sdg-num { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.6rem; line-height: 1; }
+.sdg-emblem .sdg-txt { font-size: 0.45rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.sdg-head-text h3 { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.sdg-head-text p  { font-size: 0.78rem; color: var(--ink-soft); margin-top: 2px; }
+
+.sdg-points { display: flex; flex-direction: column; gap: 1rem; }
+.sdg-pt {
+  display: flex; gap: 0.9rem; align-items: flex-start;
+  padding: 0.9rem 1rem; border-radius: var(--radius-md);
+  background: var(--sage-pale); border: 1px solid rgba(122,171,122,0.2);
+}
+.sdg-pt-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+.sdg-pt-title { font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+.sdg-pt-desc  { font-size: 0.78rem; color: var(--ink-soft); line-height: 1.55; margin-top: 2px; }
+
+/* Carbon meters */
+.carbon-meters { margin-top: 1rem; }
+.cm-item { margin-bottom: 1.2rem; }
+.cm-header { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
+.cm-header span:first-child { color: var(--ink-soft); font-weight: 500; }
+.cm-header span:last-child  { color: var(--sage-dark); font-weight: 700; }
+.cm-track { height: 8px; background: var(--beige-dark); border-radius: 20px; overflow: hidden; }
+.cm-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--sage-light), var(--sage-dark)); width: 0; transition: width 1.4s cubic-bezier(.2,1,.3,1); }
+
+/* ══════════════════════════════════════════
+   TESTIMONIAL
+══════════════════════════════════════════ */
+#testimonial {
+  background: var(--beige);
+  padding: 5rem 6%;
+}
+
+.testi-inner {
+  max-width: 800px; margin: 0 auto; text-align: center;
+}
+.testi-stars { font-size: 1.1rem; color: #f4a840; margin-bottom: 1.5rem; letter-spacing: 2px; }
+.testi-quote {
+  font-family: 'Fraunces', serif; font-style: italic; font-weight: 300;
+  font-size: clamp(1.4rem, 2.5vw, 2rem); line-height: 1.55; color: var(--ink);
+  margin-bottom: 2rem;
+}
+.testi-quote strong { font-style: normal; font-weight: 700; color: var(--sage-dark); }
+.testi-author { display: flex; align-items: center; justify-content: center; gap: 0.9rem; }
+.testi-avatar {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; color: var(--white); font-weight: 700;
+}
+.testi-name { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.testi-role { font-size: 0.78rem; color: var(--muted); }
+
+/* ══════════════════════════════════════════
+   SIGN-UP
+══════════════════════════════════════════ */
+#signup {
+  background: linear-gradient(160deg, var(--sage-dark) 0%, #2d5a30 100%);
+  padding: 7rem 6%;
+  text-align: center; position: relative; overflow: hidden;
+}
+
+.signup-glow {
+  position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+
+#signup .section-title { color: var(--white); }
+#signup .section-title em { color: var(--sage-light); }
+#signup .section-sub { color: rgba(255,255,255,0.7); margin: 0 auto 2.5rem; text-align: center; }
+#signup .eyebrow { color: var(--sage-light); }
+#signup .eyebrow-dot { background: var(--sage-light); }
+
+.signup-box {
+  background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius-xl);
+  padding: 2.5rem; max-width: 500px; margin: 0 auto; position: relative; z-index: 1;
+}
+
+.input-row { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; }
+.signup-input {
+  flex: 1; min-width: 210px;
+  background: rgba(255,255,255,0.95); border: none; border-radius: 50px;
+  padding: 0.88rem 1.4rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem;
+  color: var(--ink); outline: none; transition: box-shadow 0.2s;
+}
+.signup-input::placeholder { color: var(--muted); }
+.signup-input:focus { box-shadow: 0 0 0 3px rgba(255,255,255,0.35); }
+
+.btn-warm {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--warm); color: var(--white);
+  padding: 0.88rem 1.9rem; border-radius: 50px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; font-weight: 700;
+  border: none; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(212,132,90,0.5);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.btn-warm:hover { transform: translateY(-2px); background: #c0724a; box-shadow: 0 8px 30px rgba(212,132,90,0.6); }
+
+.signup-perks {
+  display: flex; justify-content: center; gap: 1.5rem; margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+.perk {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.78rem; color: rgba(255,255,255,0.7);
+}
+
+.success-banner {
+  display: none; align-items: center; gap: 0.7rem; justify-content: center;
+  background: rgba(122,171,122,0.2); border: 1px solid rgba(196,221,196,0.5);
+  border-radius: var(--radius-md); padding: 1rem; margin-top: 1rem;
+  color: var(--sage-light); font-size: 0.9rem; font-weight: 600;
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  background: var(--ink);
+  padding: 4.5rem 6% 2.5rem;
+}
+.footer-top {
+  display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr;
+  gap: 3.5rem; padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.footer-brand .brand-name {
+  font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.4rem;
+  color: var(--beige); letter-spacing: -0.02em; margin-bottom: 0.9rem;
+}
+.footer-brand .brand-name span { color: var(--sage-light); }
+.footer-brand p { font-size: 0.87rem; line-height: 1.75; color: rgba(245,240,232,0.5); max-width: 240px; }
+.footer-sdg-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.2rem;
+  background: rgba(122,171,122,0.12); border: 1px solid rgba(122,171,122,0.25);
+  border-radius: 20px; padding: 0.35rem 0.9rem;
+  font-size: 0.72rem; font-weight: 700; color: var(--sage-light); letter-spacing: 0.06em;
+}
+
+.footer-col h4 {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--beige); margin-bottom: 1.2rem;
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.65rem; }
+.footer-col ul li a {
+  font-size: 0.86rem; color: rgba(245,240,232,0.5); text-decoration: none; transition: color 0.2s;
+}
+.footer-col ul li a:hover { color: var(--sage-light); }
+
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 2rem; font-size: 0.8rem; color: rgba(245,240,232,0.35);
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-bottom a { color: var(--sage-light); text-decoration: none; }
+
+/* ══════════════════════════════════════════
+   MOBILE RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 960px) {
+  #hero { grid-template-columns: 1fr; text-align: center; padding-top: 7rem; }
+  .hero-sub { margin: 0 auto 2.2rem; }
+  .hero-btns { justify-content: center; }
+  .hero-social-proof { justify-content: center; }
+  .hero-visual { display: none; }
+  .problem-layout { grid-template-columns: 1fr; gap: 3rem; }
+  .solution-layout { grid-template-columns: 1fr; gap: 3rem; }
+  .sol-orbit { display: none; }
+  .features-grid { grid-template-columns: 1fr; }
+  .sust-layout { grid-template-columns: 1fr; gap: 3rem; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+}
+
+@media (max-width: 640px) {
+  nav .nav-links { display: none; }
+  .burger { display: flex; }
+  nav.menu-open .nav-links {
+    display: flex; flex-direction: column; position: fixed;
+    top: 60px; left: 0; right: 0; background: rgba(245,240,232,0.97);
+    backdrop-filter: blur(16px); padding: 2rem 6%; gap: 1.4rem; z-index: 199;
+    border-bottom: 1px solid var(--beige-dark);
+  }
+  .footer-top { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .steps-flow::before { left: 24px; }
+  .step-circle { width: 48px; height: 48px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Mood<span class="dot">Menu</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#signup" class="nav-pill">Join Waitlist</a></li>
+  </ul>
+  <div class="burger" id="burger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section id="hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+
+  <div class="hero-text">
+    <div class="hero-badge">
+      <div class="badge-pulse"></div>
+      AI-Powered · SDG 12 Aligned · Mobile App
+    </div>
+    <h1 class="hero-h1">
+      Eat <span class="italic">Better.</span><br>
+      Feel <span class="warm-word">Better.</span>
+    </h1>
+    <p class="hero-sub">
+      AI-powered emotional food recommendations for better wellbeing — MoodMenu understands how you feel and suggests the perfect meal to match.
+    </p>
+    <div class="hero-btns">
+      <a href="#how" class="btn-solid">
+        🧠 Try Mood Analysis
+      </a>
+      <a href="#signup" class="btn-outline">
+        ✉️ Join the Waitlist
+      </a>
+    </div>
+    <div class="hero-social-proof">
+      <div class="avatars">
+        <div>😊</div><div>😌</div><div>🙂</div><div>😄</div>
+      </div>
+      <div class="proof-text"><strong>500+ students</strong> on the early access list</div>
+    </div>
+  </div>
+
+  <!-- Phone Mockup -->
+  <div class="hero-visual">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-inner">
+          <div class="app-screen">
+            <div class="app-header">
+              <div class="app-logo-sm">Mood<span>Menu</span></div>
+              <div class="app-icon-btn">🔔</div>
+            </div>
+            <div class="app-greeting">Good afternoon, Alex 👋</div>
+            <div class="app-question">How are you feeling today?</div>
+            <div class="mood-row">
+              <div class="mood-btn selected"><span class="moji">😰</span><span class="mlabel">Stressed</span></div>
+              <div class="mood-btn"><span class="moji">😴</span><span class="mlabel">Tired</span></div>
+              <div class="mood-btn"><span class="moji">😊</span><span class="mlabel">Happy</span></div>
+              <div class="mood-btn"><span class="moji">😤</span><span class="mlabel">Anxious</span></div>
+            </div>
+            <div class="scan-box">
+              <div class="scan-title">✦ AI Emotion Scan</div>
+              <div class="scan-face">
+                <div class="scan-emoji">😰</div>
+                <div class="scan-line-anim"></div>
+                <div class="scan-corner sc-tl"></div>
+                <div class="scan-corner sc-tr"></div>
+                <div class="scan-corner sc-bl"></div>
+                <div class="scan-corner sc-br"></div>
+              </div>
+            </div>
+            <div class="rec-label">🍽️ Recommended For You</div>
+            <div class="rec-mini">
+              <div class="r-icon">🫐</div>
+              <div><div class="r-name">Blueberry Oat Bowl</div><div class="r-tags">🧠 Mood-boost · 🌱 Low-carbon</div></div>
+              <div class="r-score">98</div>
+            </div>
+            <div class="rec-mini">
+              <div class="r-icon">🥗</div>
+              <div><div class="r-name">Spinach Walnut Salad</div><div class="r-tags">💚 Magnesium · ♻️ SDG 12</div></div>
+              <div class="r-score">94</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Floating pills -->
+      <div class="float-pill fp-1">🌿 Low Carbon <strong style="color:var(--sage-dark)">−40%</strong></div>
+      <div class="float-pill fp-2">🧠 Mood Score <strong style="color:var(--warm)">+82%</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ PROBLEM ═══════════════════ -->
+<section id="problem">
+  <div class="problem-wave"></div>
+  <div class="problem-layout">
+
+    <div class="reveal-l">
+      <div class="eyebrow"><div class="eyebrow-dot"></div>The Problem</div>
+      <h2 class="section-title">Why Food Choices and <em>Emotions Matter</em></h2>
+      <p class="section-sub">Many people struggle to choose food that supports their emotional wellbeing. Stress, fatigue, and anxiety lead to poor habits — and most of us never connect what we eat to how we feel.</p>
+      <div class="problem-quote">
+        "MoodMenu addresses this gap using AI-driven emotional analysis and personalised meal recommendations."
+      </div>
+    </div>
+
+    <div class="problem-cards stagger-parent reveal-r">
+      <div class="prob-card stagger-child">
+        <div class="prob-icon pi-stress">😤</div>
+        <div class="prob-body">
+          <div class="prob-title">Stress-Driven Eating</div>
+          <div class="prob-text">Stressful days push people toward comfort foods high in sugar and saturated fat, worsening mood swings and energy crashes — creating a vicious cycle.</div>
+        </div>
+      </div>
+      <div class="prob-card stagger-child">
+        <div class="prob-icon pi-fatigue">😴</div>
+        <div class="prob-body">
+          <div class="prob-title">Nutrition–Mood Blindspot</div>
+          <div class="prob-text">Most people are unaware that specific micronutrients like magnesium, B12, and omega-3 directly influence serotonin levels and mental clarity.</div>
+        </div>
+      </div>
+      <div class="prob-card stagger-child">
+        <div class="prob-icon pi-habit">🍔</div>
+        <div class="prob-body">
+          <div class="prob-title">Unhealthy Default Habits</div>
+          <div class="prob-text">Busy lifestyles and decision fatigue result in 226+ unconscious food choices daily — most made without considering nutritional or emotional impact.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ SOLUTION ═══════════════════ -->
+<section id="solution">
+  <div class="solution-layout">
+
+    <div>
+      <div class="eyebrow reveal"><div class="eyebrow-dot"></div>Our Solution</div>
+      <h2 class="section-title reveal">Introducing <em>MoodMenu</em></h2>
+      <p class="section-sub reveal">MoodMenu uses AI to analyse your emotional state in real-time and recommend meals that improve your mood, energy, and long-term wellbeing — personalised entirely to you.</p>
+
+      <div class="benefit-list stagger-parent reveal">
+        <div class="benefit-item stagger-child">
+          <div class="benefit-icon">🎯</div>
+          <div>
+            <div class="benefit-title">Personalised Nutrition</div>
+            <div class="benefit-desc">Every recommendation is built around your unique emotional state, dietary preferences, and nutritional profile — not generic diet plans.</div>
+          </div>
+        </div>
+        <div class="benefit-item stagger-child">
+          <div class="benefit-icon">💚</div>
+          <div>
+            <div class="benefit-title">Emotional Wellbeing Support</div>
+            <div class="benefit-desc">Foods are matched to your emotions using clinical nutrition science — blueberries for stress, complex carbs for fatigue, omega-3s for anxiety.</div>
+          </div>
+        </div>
+        <div class="benefit-item stagger-child">
+          <div class="benefit-icon">⚡</div>
+          <div>
+            <div class="benefit-title">Smarter Food Decisions</div>
+            <div class="benefit-desc">Replace impulsive food choices with AI-guided decisions in under 30 seconds. Less guilt, more energy, better outcomes.</div>
+          </div>
+        </div>
+        <div class="benefit-item stagger-child">
+          <div class="benefit-icon">📍</div>
+          <div>
+            <div class="benefit-title">Convenient Restaurant Discovery</div>
+            <div class="benefit-desc">MoodMenu maps your recommendation to nearby restaurants and delivery options — making the healthy choice the easy choice.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orbit visual -->
+    <div class="sol-orbit reveal-r">
+      <div class="orbit-ring ring-1"></div>
+      <div class="orbit-ring ring-2"></div>
+      <div class="orbit-center">🍽️<small>MoodMenu</small></div>
+      <div class="orbit-satellite sat-1">🧠<small>Emotion AI</small></div>
+      <div class="orbit-satellite sat-2">🥗<small>Nutrition</small></div>
+      <div class="orbit-satellite sat-3">📍<small>Restaurants</small></div>
+      <div class="orbit-satellite sat-4">🌿<small>SDG 12</small></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ HOW IT WORKS ═══════════════════ -->
+<section id="how">
+  <div class="how-intro reveal">
+    <div class="eyebrow"><div class="eyebrow-dot"></div>How It Works</div>
+    <h2 class="section-title">Your complete <em>MoodMenu journey</em></h2>
+    <p class="section-sub">From opening the app to eating the perfect meal — five seamless steps powered by emotional AI and nutritional science.</p>
+  </div>
+
+  <div class="steps-flow stagger-parent reveal">
+
+    <!-- Step 1 -->
+    <div class="step-item stagger-child">
+      <div class="step-left">
+        <div class="step-circle">
+          📱
+          <div class="step-num-badge">1</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="step-phase">Step 01 · Entry Point</div>
+        <div class="step-title">Open the MoodMenu App</div>
+        <p class="step-desc">The user opens MoodMenu on their smartphone. The app loads a clean, welcoming interface prompting an emotional check-in — taking no more than a few seconds to get started.</p>
+        <div class="step-tags">
+          <span class="step-tag">📱 Mobile App</span>
+          <span class="step-tag">⚡ Under 5 seconds</span>
+          <span class="step-tag">🔐 Private & Secure</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-item stagger-child">
+      <div class="step-left">
+        <div class="step-circle">
+          🎛️
+          <div class="step-num-badge">2</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="step-phase">Step 02 · Emotion Input</div>
+        <div class="step-title">Select Your Input Method</div>
+        <p class="step-desc">Users choose how they want to share their current emotional state. Three flexible input modes ensure accessibility for every user in every situation.</p>
+        <div class="step-card-inline">
+          <div class="sci-row"><span class="sci-icon">📸</span><div><div style="color:rgba(245,240,232,0.9);font-size:0.82rem;font-weight:600;">Face Scan</div><div class="sci-label">AI reads 47 facial biomarkers in real-time</div></div><span class="sci-val">12s</span></div>
+          <div class="sci-row"><span class="sci-icon">🎙️</span><div><div style="color:rgba(245,240,232,0.9);font-size:0.82rem;font-weight:600;">Voice Input</div><div class="sci-label">NLP analyses tone, pace, and word sentiment</div></div><span class="sci-val">8s</span></div>
+          <div class="sci-row"><span class="sci-icon">🎚️</span><div><div style="color:rgba(245,240,232,0.9);font-size:0.82rem;font-weight:600;">Manual Mood Selection</div><div class="sci-label">Tap from 12 emotion states with one finger</div></div><span class="sci-val">3s</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-item stagger-child">
+      <div class="step-left">
+        <div class="step-circle">
+          🤖
+          <div class="step-num-badge">3</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="step-phase">Step 03 · AI Processing</div>
+        <div class="step-title">AI Emotion Detection</div>
+        <p class="step-desc">MoodMenu's machine learning engine analyses the input and classifies the user's emotional state with high accuracy. The model understands nuance — distinguishing chronic stress from situational anxiety, or low-energy from clinical fatigue.</p>
+        <div class="step-tags">
+          <span class="step-tag">😤 Stress</span>
+          <span class="step-tag">😰 Anxiety</span>
+          <span class="step-tag">😴 Fatigue</span>
+          <span class="step-tag">😊 Happiness</span>
+          <span class="step-tag">😔 Sadness</span>
+          <span class="step-tag">😤 Frustration</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-item stagger-child">
+      <div class="step-left">
+        <div class="step-circle">
+          🔬
+          <div class="step-num-badge">4</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="step-phase">Step 04 · Recommendation Engine</div>
+        <div class="step-title">Smart Nutrition Database Query</div>
+        <p class="step-desc">The system cross-references the detected emotion against a clinical nutrition database. The recommendation algorithm weighs mood-nutrient correlations, dietary restrictions, and carbon footprint scores to shortlist the most beneficial meals.</p>
+        <div class="step-card-inline">
+          <div class="sci-row"><span class="sci-icon">🧬</span><div><div style="color:rgba(245,240,232,0.9);font-size:0.82rem;font-weight:600;">200+ Mood–Nutrient Pairings</div><div class="sci-label">Clinical-grade database updated monthly</div></div></div>
+          <div class="sci-row"><span class="sci-icon">♻️</span><div><div style="color:rgba(245,240,232,0.9);font-size:0.82rem;font-weight:600;">Carbon Footprint Scoring</div><div class="sci-label">Every meal rated for environmental impact</div></div><span class="sci-val">SDG 12</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step-item stagger-child">
+      <div class="step-left">
+        <div class="step-circle">
+          🍽️
+          <div class="step-num-badge">5</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="step-phase">Step 05 · Delivery</div>
+        <div class="step-title">Personalised Emotional Food Recommendations</div>
+        <p class="step-desc">The app presents a curated list of meals ranked by mood-fit score. Each card explains <em>why</em> that food helps your current emotional state — from the nutrients involved to the expected mood improvement timeframe. Restaurant and delivery links make acting on it effortless.</p>
+        <div class="step-tags">
+          <span class="step-tag">🥗 Meal Cards</span>
+          <span class="step-tag">📊 Mood Score</span>
+          <span class="step-tag">🌿 Carbon Rating</span>
+          <span class="step-tag">📍 Nearby Delivery</span>
+          <span class="step-tag">💾 Save to Plan</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ FEATURES ═══════════════════ -->
+<section id="features">
+  <div class="features-header reveal">
+    <div class="eyebrow" style="justify-content:center;"><div class="eyebrow-dot"></div>Core Features</div>
+    <h2 class="section-title" style="text-align:center;">Built <em>thoughtfully,</em> for <span class="warm">real life</span></h2>
+    <p class="section-sub" style="margin:0 auto;text-align:center;">Every feature in MoodMenu is designed around the intersection of emotional science, nutrition research, and sustainable consumption.</p>
+  </div>
+
+  <div class="features-grid stagger-parent reveal">
+    <div class="feat-card stagger-child">
+      <div class="feat-icon-wrap fiw-1">🧠</div>
+      <div class="feat-title">Emotional Intelligence Engine</div>
+      <p class="feat-desc">Our AI model is trained on emotional biomarker data to identify 12 distinct emotional states from face scans, voice, or manual selection — with 94% reported accuracy across beta users.</p>
+    </div>
+    <div class="feat-card stagger-child">
+      <div class="feat-icon-wrap fiw-2">🌍</div>
+      <div class="feat-title">Sustainable Meal Scoring</div>
+      <p class="feat-desc">Every recommended meal includes a real-time carbon footprint score. MoodMenu prioritises plant-rich, locally-sourced, and seasonal foods — aligning your diet with UN SDG 12 Responsible Consumption.</p>
+    </div>
+    <div class="feat-card stagger-child">
+      <div class="feat-icon-wrap fiw-3">📈</div>
+      <div class="feat-title">Mood & Nutrition Tracker</div>
+      <p class="feat-desc">Log your meals and emotional check-ins to build a personal wellbeing timeline. Weekly insights show how your dietary choices are influencing mood patterns over time — turning data into lasting habit change.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SUSTAINABILITY ═══════════════════ -->
+<section id="sustainability">
+  <div class="sust-layout">
+
+    <div class="reveal-l">
+      <div class="eyebrow"><div class="eyebrow-dot"></div>Sustainability</div>
+      <h2 class="section-title">Eating well <em>for the planet</em></h2>
+      <p class="section-sub" style="margin-bottom:2rem;">MoodMenu is designed from the ground up to support UN Sustainable Development Goal 12 — Responsible Consumption and Production. Every recommendation is an opportunity to make a greener choice.</p>
+
+      <div class="carbon-meters" id="carbonMeters">
+        <div class="cm-item">
+          <div class="cm-header"><span>Carbon reduction per active user</span><span>−38%</span></div>
+          <div class="cm-track"><div class="cm-fill" data-w="38"></div></div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-header"><span>Plant-based meal adoption rate</span><span>+64%</span></div>
+          <div class="cm-track"><div class="cm-fill" data-w="64"></div></div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-header"><span>Food waste reduction (meal planning)</span><span>−42%</span></div>
+          <div class="cm-track"><div class="cm-fill" data-w="42"></div></div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-header"><span>Local & seasonal sourcing preference</span><span>+70%</span></div>
+          <div class="cm-track"><div class="cm-fill" data-w="70"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal-r">
+      <div class="sdg-card">
+        <div class="sdg-header">
+          <div class="sdg-emblem">
+            <div class="sdg-num">12</div>
+            <div class="sdg-txt">SDG</div>
+          </div>
+          <div class="sdg-head-text">
+            <h3>Responsible Consumption & Production</h3>
+            <p>UN Sustainable Development Goal 12</p>
+          </div>
+        </div>
+        <div class="sdg-points">
+          <div class="sdg-pt">
+            <span class="sdg-pt-icon">🌱</span>
+            <div>
+              <div class="sdg-pt-title">Low-Carbon Food Prioritisation</div>
+              <div class="sdg-pt-desc">Every meal recommendation is scored against a carbon database. Plant-based and locally-sourced options are ranked higher, making sustainable eating the default path.</div>
+            </div>
+          </div>
+          <div class="sdg-pt">
+            <span class="sdg-pt-icon">🗑️</span>
+            <div>
+              <div class="sdg-pt-title">Anti-Food-Waste Meal Planning</div>
+              <div class="sdg-pt-desc">Weekly plans built around what you already have at home, cutting household food waste by up to 42% while targeting your emotional nutrition needs.</div>
+            </div>
+          </div>
+          <div class="sdg-pt">
+            <span class="sdg-pt-icon">📊</span>
+            <div>
+              <div class="sdg-pt-title">Personal Impact Dashboard</div>
+              <div class="sdg-pt-desc">Users track their monthly carbon savings, plant-based meal count, and waste reduction stats — making sustainable consumption visible and rewarding.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ TESTIMONIAL ═══════════════════ -->
+<section id="testimonial">
+  <div class="testi-inner reveal">
+    <div class="testi-stars">★★★★★</div>
+    <blockquote class="testi-quote">
+      "I've always eaten badly when stressed. MoodMenu recommended a <strong>magnesium-rich spinach and walnut bowl</strong> and told me exactly why it would help. I felt better by evening. It's the first app that actually connects how I feel to what I eat."
+    </blockquote>
+    <div class="testi-author">
+      <div class="testi-avatar">Z</div>
+      <div>
+        <div class="testi-name">Zara Okafor</div>
+        <div class="testi-role">BSc Psychology &amp; Nutrition, University of Manchester · Beta User</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SIGN-UP ═══════════════════ -->
+<section id="signup">
+  <div class="signup-glow"></div>
+  <div class="eyebrow reveal" style="justify-content:center;"><div class="eyebrow-dot"></div>Early Access</div>
+  <h2 class="section-title reveal" style="text-align:center;">Start eating for <em>how you feel</em></h2>
+  <p class="section-sub reveal">Join 500+ students on the MoodMenu waitlist. Be first to receive your free emotional nutrition scan and personalised meal plan at launch.</p>
+
+  <div class="signup-box reveal">
+    <div class="input-row">
+      <input class="signup-input" type="email" id="emailInput" placeholder="your@email.com" />
+      <button class="btn-warm" onclick="doSignup()">
+        ✨ Join the Waitlist
+      </button>
+    </div>
+    <div class="signup-perks">
+      <div class="perk">🔒 No spam, ever</div>
+      <div class="perk">🎁 Free scan at launch</div>
+      <div class="perk">📱 iOS &amp; Android</div>
+    </div>
+    <div class="success-banner" id="successBanner">
+      🎉 &nbsp;You're on the list! We'll be in touch when MoodMenu launches.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="brand-name">Mood<span>Menu</span></div>
+      <p>AI-powered emotional food recommendations for better wellbeing and a more sustainable planet. Student-built. Science-backed.</p>
+      <div class="footer-sdg-badge">♻️ &nbsp;UN SDG 12 Aligned</div>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Mood Scanner</a></li>
+        <li><a href="#">Meal Engine</a></li>
+        <li><a href="#">Carbon Tracker</a></li>
+        <li><a href="#">Restaurant Map</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Impact</h4>
+      <ul>
+        <li><a href="#">SDG 12 Mission</a></li>
+        <li><a href="#">Sustainability Report</a></li>
+        <li><a href="#">Nutrition Science</a></li>
+        <li><a href="#">Partner With Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About the Team</a></li>
+        <li><a href="#">Student Project</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 MoodMenu. Student startup project. All rights reserved.</span>
+    <span>Designed for people &amp; planet · <a href="#sustainability">SDG 12</a></span>
+  </div>
+</footer>
+
+<!-- ═══════════════════ JS ═══════════════════ -->
+<script>
+/* ── Navbar ── */
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 40));
+
+/* ── Mobile burger ── */
+document.getElementById('burger').addEventListener('click', () => nav.classList.toggle('menu-open'));
+document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => nav.classList.remove('menu-open')));
+
+/* ── Intersection Observer: generic reveals ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('up');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .reveal-l, .reveal-r, .stagger-parent').forEach(el => io.observe(el));
+
+/* ── Carbon meters ── */
+let metered = false;
+const meterObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting && !metered) {
+    metered = true;
+    document.querySelectorAll('.cm-fill').forEach((f, i) => {
+      setTimeout(() => f.style.width = f.dataset.w + '%', i * 180);
+    });
+    meterObserver.disconnect();
+  }
+}, { threshold: 0.2 });
+meterObserver.observe(document.getElementById('carbonMeters'));
+
+/* ── Phone mood buttons ── */
+document.querySelectorAll('.mood-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const emoji = btn.querySelector('.moji').textContent;
+    document.querySelector('.scan-emoji').textContent = emoji;
+  });
+});
+
+/* ── Signup ── */
+function doSignup() {
+  const input = document.getElementById('emailInput');
+  const banner = document.getElementById('successBanner');
+  const val = input.value.trim();
+  if (val && /\S+@\S+\.\S+/.test(val)) {
+    input.style.display = 'none';
+    document.querySelector('.btn-warm').style.display = 'none';
+    banner.style.display = 'flex';
+  } else {
+    input.style.boxShadow = '0 0 0 3px rgba(212,132,90,0.5)';
+    input.placeholder = 'Please enter a valid email ↑';
+    setTimeout(() => {
+      input.style.boxShadow = '';
+      input.placeholder = 'your@email.com';
+    }, 3000);
+  }
+}
+document.getElementById('emailInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSignup(); });
+</script>
+</body>
+</html>
